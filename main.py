@@ -1,12 +1,27 @@
 #If you are reading this you know what this does (Alision forced me to write comments)
 import json
+import yaml
 
 #Load tim data json file
 with open("example_tim_data.json", 'r') as tim_json:
     tim_data = json.load(tim_json)
 
+#Load schema yaml file
+with open("tim_data_schema.yaml", "r") as tim_schema_yaml:
+    tim_schema = yaml.load(tim_schema_yaml, yaml.Loader)
+
+class_types = {
+    'int': int,
+    'float': float,
+    'str': str,
+    'bool': bool,
+    'set': set,
+    'list': list,
+    'dict': dict
+}
+
 #Class for team data
-class team_data:
+class TeamData():
     #Initilizes team number and other variables
     def __init__(self, team_number) -> None:
         self.team_number = team_number
@@ -23,10 +38,10 @@ class team_data:
     #Calculates output team data
     def calculate_team_data(self) -> dict:
         number_matches_played = len(self.match_numbers)
-        average_balls_scored = sum(self.balls_per_match)/number_matches_played
+        average_balls_scored = sum(self.balls_per_match) / number_matches_played
         least_balls_scored = min(self.balls_per_match)
         most_balls_scored = max(self.balls_per_match)
-        percent_climb_success = self.times_climbed/number_matches_played
+        percent_climb_success = self.times_climbed / number_matches_played
 
         #Creates and returns dict with output team data
         data = {
@@ -45,9 +60,15 @@ loaded_teams = {}
 
 #Loops through tim data
 for tim in tim_data:
+    #Validate tim
+    for data in tim:
+        if type(tim[data]) != class_types[tim_schema[data]]:
+            print("Tim data is invalid")
+            exit()
+
     #Checks if team is already in team data. If not it makes a new team_data object to hold it
     if tim['team_num'] not in loaded_teams.keys():
-        loaded_teams[tim['team_num']] = team_data(tim['team_num'])
+        loaded_teams[tim['team_num']] = TeamData(tim['team_num'])
 
     #Adds tim data to team data
     loaded_teams[tim['team_num']].add_data(tim['match_num'], tim['climbed'], tim['num_balls'])
