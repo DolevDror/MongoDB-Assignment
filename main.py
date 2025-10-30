@@ -1,6 +1,7 @@
 #If you are reading this you know what this does (Alision forced me to write comments)
 import json
 import yaml
+import pymongo
 
 #Load tim data json file
 with open("example_tim_data.json", 'r') as tim_json:
@@ -9,6 +10,16 @@ with open("example_tim_data.json", 'r') as tim_json:
 #Load schema yaml file
 with open("tim_data_schema.yaml", "r") as tim_schema_yaml:
     tim_schema = yaml.load(tim_schema_yaml, yaml.Loader)
+
+#Load mongdb
+client = pymongo.MongoClient("localhost", 27017)
+db = client["mongodb_assignment"]
+tims_col = db["tims"]
+teams_col = db["teams"]
+
+#Instert tim data
+
+tims_col.insert_many(tim_data)
 
 class_types = {
     'int': int,
@@ -61,6 +72,7 @@ loaded_teams = {}
 #Loops through tim data
 for tim in tim_data:
     #Validate tim
+    del tim["_id"]
     for data in tim:
         if type(tim[data]) != class_types[tim_schema[data]]:
             print("Tim data is invalid")
@@ -80,5 +92,4 @@ calculated_teams_data = []
 for team in loaded_teams.values():
     calculated_teams_data.append(team.calculate_team_data())
 
-#No MongoDB so just prints out the data
-print(calculated_teams_data)
+teams_col.insert_many(calculated_teams_data)
